@@ -1,0 +1,126 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vehicle expiry form</title>
+  <link rel="stylesheet" href="{% static 'Frontend/styles.css' %}">
+  <script src="{% static 'Frontend/app.js' %}" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">VEHICLE REMINDERS</p>
+        <h1>Vehicle details</h1>
+      </div>
+      <button id="logout-button" class="button button-light hidden" type="button">Sign out</button>
+    </header>
+
+    <section id="login-card" class="card login-card">
+      <h2 id="auth-title">Create your account</h2>
+      <p id="auth-description" class="muted">Register first to save your vehicle and expiry details.</p>
+      <form id="register-form" class="form">
+        <div class="form-grid">
+          <label>
+            First name
+            <input name="first_name" autocomplete="given-name" required>
+          </label>
+          <label>
+            Last name
+            <input name="last_name" autocomplete="family-name" required>
+          </label>
+        </div>
+        <label>
+          Username
+          <input name="username" autocomplete="username" required>
+        </label>
+        <label>
+          Email
+          <input name="email" type="email" autocomplete="email" required>
+        </label>
+        <div class="form-grid">
+          <label>
+            Mobile number
+            <input name="phone_number" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" required>
+          </label>
+          <label>
+            City
+            <input name="city" autocomplete="address-level2" required>
+          </label>
+        </div>
+        <label>
+          Password
+          <input name="password" type="password" autocomplete="new-password" minlength="8" required>
+        </label>
+        <button class="button button-primary" type="submit">Register</button>
+      </form>
+      <form id="login-form" class="form hidden">
+        <label>
+          Username
+          <input name="username" autocomplete="username" required>
+        </label>
+        <label>
+          Password
+          <input name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <button class="button button-primary" type="submit">Sign in</button>
+      </form>
+      <button id="auth-switch" class="text-button" type="button">Already registered? Sign in</button>
+      <p id="login-error" class="error" role="alert"></p>
+    </section>
+
+    <section id="vehicle-card" class="card hidden">
+      <p class="muted">Enter the vehicle details and document expiry dates below.</p>
+      <form id="vehicle-form" class="form">
+        <div class="form-grid">
+          <label>
+            Make
+            <input name="make" placeholder="Honda" maxlength="100" required>
+          </label>
+          <label>
+            Model
+            <input name="model" placeholder="City" maxlength="100" required>
+          </label>
+          <label>
+            Year
+            <input name="year" type="number" min="1886" max="2100" placeholder="2022" required>
+          </label>
+          <label>
+            Color
+            <input name="color" placeholder="White" maxlength="50" required>
+          </label>
+        </div>
+
+        <label>
+          Registration number
+          <input name="registration_number" placeholder="MH 12 AG 7256" maxlength="20" required>
+        </label>
+
+        <fieldset>
+          <legend>Document expiry dates</legend>
+          <div class="form-grid">
+            <label>
+              PUC expiry
+              <input name="puc_expiry" type="date" required>
+            </label>
+            <label>
+              Insurance expiry
+              <input name="insurance_expiry" type="date" required>
+            </label>
+            <label>
+              Licence expiry
+              <input name="licence_expiry" type="date" required>
+            </label>
+          </div>
+          <p class="hint">An in-app reminder is created when a document is within 5 days of expiry.</p>
+        </fieldset>
+
+        <button class="button button-primary" type="submit">Save vehicle details</button>
+      </form>
+      <p id="save-message" class="message" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>
