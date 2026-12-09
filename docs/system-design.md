@@ -53,7 +53,8 @@ when `DATABASE_URL` or `POSTGRES_DB` is configured; without either, local
 development uses SQLite. `DATABASE_URL` takes precedence and is suitable for
 hosted PostgreSQL providers. The `POSTGRES_*` settings are used by Docker
 Compose, where `POSTGRES_HOST=db` is the Compose service name; hosted services
-must use their provider's database URL or actual database hostname.
+must set `DATABASE_URL` to their provider's PostgreSQL connection URL. The
+application refuses to fall back to the Compose-only `db` hostname on Render.
 
 ## 3. Database schema
 

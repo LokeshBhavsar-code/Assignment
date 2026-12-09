@@ -133,17 +133,29 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
 database_url = env_setting('DATABASE_URL')
+database_name = env_setting('DB_NAME') or env_setting('POSTGRES_DB')
 if database_url:
     DATABASES = {'default': database_config_from_url(database_url)}
-elif env_setting('POSTGRES_DB'):
+elif env_setting('RENDER'):
+    raise ImproperlyConfigured(
+        'DATABASE_URL is required in Render. Configure it with the '
+        'PostgreSQL connection string from your Render database.'
+    )
+elif database_name:
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.postgresql',
-            'NAME': env_setting('POSTGRES_DB'),
-            'USER': env_setting('POSTGRES_USER'),
-            'PASSWORD': env_setting('POSTGRES_PASSWORD'),
-            'HOST': env_setting('POSTGRES_HOST', 'db'),
-            'PORT': env_setting('POSTGRES_PORT', '5432'),
+            'NAME': database_name,
+            'USER': env_setting('DB_USER') or env_setting('POSTGRES_USER'),
+            'PASSWORD': env_setting('DB_PASSWORD') or env_setting('POSTGRES_PASSWORD'),
+            'HOST': env_setting(
+                'DB_HOST',
+                env_setting('POSTGRES_HOST', 'db'),
+            ),
+            'PORT': env_setting(
+                'DB_PORT',
+                env_setting('POSTGRES_PORT', '5432'),
+            ),
         }
     }
 else:
