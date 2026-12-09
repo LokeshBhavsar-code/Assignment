@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 import os
 from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlsplit
 
 import django
 from django.core.exceptions import ImproperlyConfigured
@@ -27,6 +28,36 @@ def env_setting(name, default=None):
     if value is None:
         value = LOCAL_ENV.get(name)
     return default if value is None else value
+
+
+def database_config_from_url(database_url):
+    parsed_url = urlsplit(database_url)
+    if (
+        parsed_url.scheme not in ('postgres', 'postgresql')
+        or not parsed_url.hostname
+        or not parsed_url.path.strip('/')
+    ):
+        raise ImproperlyConfigured(
+            'DATABASE_URL must be a PostgreSQL URL with a database name.'
+        )
+
+    try:
+        port = parsed_url.port
+    except ValueError as exc:
+        raise ImproperlyConfigured('DATABASE_URL contains an invalid port.') from exc
+
+    return {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': unquote(parsed_url.path.lstrip('/')),
+        'USER': unquote(parsed_url.username or ''),
+        'PASSWORD': unquote(parsed_url.password or ''),
+        'HOST': parsed_url.hostname,
+        'PORT': str(port or 5432),
+        'OPTIONS': {
+            key: values[-1]
+            for key, values in parse_qs(parsed_url.query).items()
+        },
+    }
 
 
 # Quick-start development settings - unsuitable for production
@@ -101,15 +132,18 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-if os.environ.get('POSTGRES_DB'):
+database_url = env_setting('DATABASE_URL')
+if database_url:
+    DATABASES = {'default': database_config_from_url(database_url)}
+elif env_setting('POSTGRES_DB'):
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.postgresql',
-            'NAME': os.environ['POSTGRES_DB'],
-            'USER': os.environ['POSTGRES_USER'],
-            'PASSWORD': os.environ['POSTGRES_PASSWORD'],
-            'HOST': os.environ.get('POSTGRES_HOST', 'db'),
-            'PORT': os.environ.get('POSTGRES_PORT', '5432'),
+            'NAME': env_setting('POSTGRES_DB'),
+            'USER': env_setting('POSTGRES_USER'),
+            'PASSWORD': env_setting('POSTGRES_PASSWORD'),
+            'HOST': env_setting('POSTGRES_HOST', 'db'),
+            'PORT': env_setting('POSTGRES_PORT', '5432'),
         }
     }
 else:
