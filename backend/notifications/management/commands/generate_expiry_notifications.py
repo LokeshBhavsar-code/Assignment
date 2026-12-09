@@ -4,7 +4,7 @@ from notifications.services import ExpiryNotificationService
 
 
 class Command(BaseCommand):
-    help = 'Create in-app notifications for vehicle documents expiring soon.'
+    help = 'Create in-app notifications and send due vehicle expiry reminder emails.'
 
     def handle(self, *args, **options):
         created_count = ExpiryNotificationService.create_due_notifications()

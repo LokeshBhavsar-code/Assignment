@@ -64,6 +64,7 @@ function clearLogin() {
 
 registerForm.addEventListener('submit', async (event) => {
   event.preventDefault();
+  if (!registerForm.reportValidity()) return;
   loginError.textContent = '';
   const values = Object.fromEntries(new FormData(event.currentTarget).entries());
 
@@ -82,6 +83,7 @@ registerForm.addEventListener('submit', async (event) => {
 
 loginForm.addEventListener('submit', async (event) => {
   event.preventDefault();
+  if (!loginForm.reportValidity()) return;
   loginError.textContent = '';
   const values = Object.fromEntries(new FormData(event.currentTarget).entries());
 
@@ -105,7 +107,9 @@ authSwitch.addEventListener('click', () => {
 document.getElementById('vehicle-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   saveMessage.textContent = '';
+  saveMessage.classList.remove('error');
   const form = event.currentTarget;
+  if (!form.reportValidity()) return;
   const values = Object.fromEntries(new FormData(form).entries());
   const vehicleData = {
     make: values.make,

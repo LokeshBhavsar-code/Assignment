@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 import os
 from pathlib import Path
 
+import django
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import dotenv_values
 
@@ -21,11 +22,18 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 LOCAL_ENV = dotenv_values(BASE_DIR.parent / '.env')
 
 
+def env_setting(name, default=None):
+    value = os.environ.get(name)
+    if value is None:
+        value = LOCAL_ENV.get(name)
+    return default if value is None else value
+
+
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY') or LOCAL_ENV.get('DJANGO_SECRET_KEY')
+SECRET_KEY = env_setting('DJANGO_SECRET_KEY')
 if not SECRET_KEY:
     raise ImproperlyConfigured('Set DJANGO_SECRET_KEY in the environment or .env file.')
 
@@ -153,10 +161,46 @@ STATICFILES_DIRS = [BASE_DIR.parent / 'Frontend' / 'static']
 
 
 # Email
-# https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
+EMAIL_BACKEND_PATH = env_setting(
+    'EMAIL_BACKEND',
+    'django.core.mail.backends.console.EmailBackend',
+)
+DEFAULT_FROM_EMAIL = env_setting(
+    'DEFAULT_FROM_EMAIL',
+    'vehicle-reminders@example.com',
+)
+EMAIL_OPTIONS = {}
+if 'smtp.EmailBackend' in EMAIL_BACKEND_PATH:
+    EMAIL_OPTIONS = {
+        'host': env_setting('EMAIL_HOST', ''),
+        'port': int(env_setting('EMAIL_PORT', '587')),
+        'username': env_setting('EMAIL_HOST_USER', ''),
+        'password': env_setting('EMAIL_HOST_PASSWORD', ''),
+        'use_tls': env_setting('EMAIL_USE_TLS', 'true').lower() in {
+            '1', 'true', 'yes',
+        },
+    }
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+if django.VERSION >= (6, 1):
+    MAILERS = {
+        'default': {
+            'BACKEND': EMAIL_BACKEND_PATH,
+            'OPTIONS': EMAIL_OPTIONS,
+        },
+    }
+else:
+    EMAIL_BACKEND = EMAIL_BACKEND_PATH
+    EMAIL_HOST = env_setting('EMAIL_HOST', '')
+    EMAIL_PORT = int(env_setting('EMAIL_PORT', '587'))
+    EMAIL_HOST_USER = env_setting('EMAIL_HOST_USER', '')
+    EMAIL_HOST_PASSWORD = env_setting('EMAIL_HOST_PASSWORD', '')
+    EMAIL_USE_TLS = env_setting('EMAIL_USE_TLS', 'true').lower() in {
+        '1', 'true', 'yes',
+    }
+
+try:
+    EXPIRY_REMINDER_DAYS = int(env_setting('EXPIRY_REMINDER_DAYS', '2'))
+except ValueError as exc:
+    raise ImproperlyConfigured('EXPIRY_REMINDER_DAYS must be a positive integer.') from exc
+if EXPIRY_REMINDER_DAYS < 1:
+    raise ImproperlyConfigured('EXPIRY_REMINDER_DAYS must be a positive integer.')

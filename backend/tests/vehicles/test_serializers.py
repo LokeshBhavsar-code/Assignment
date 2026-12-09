@@ -32,6 +32,42 @@ class TestVehicleSerializers:
 
         assert serializer.is_valid(), serializer.errors
 
+    def test_vehicle_serializer_normalizes_and_validates_registration_number(self):
+        serializer = VehicleSerializer(data={
+            'make': 'Honda',
+            'model': 'City',
+            'year': 2022,
+            'registration_number': 'mh 12 ag 7256',
+            'color': 'White',
+        })
+
+        assert serializer.is_valid(), serializer.errors
+        assert serializer.validated_data['registration_number'] == 'MH12AG7256'
+
+    def test_vehicle_serializer_rejects_invalid_registration_number(self):
+        serializer = VehicleSerializer(data={
+            'make': 'Honda',
+            'model': 'City',
+            'year': 2022,
+            'registration_number': 'not-a-vehicle',
+            'color': 'White',
+        })
+
+        assert not serializer.is_valid()
+        assert 'registration_number' in serializer.errors
+
+    def test_vehicle_serializer_rejects_year_outside_supported_range(self):
+        serializer = VehicleSerializer(data={
+            'make': 'Honda',
+            'model': 'City',
+            'year': 1800,
+            'registration_number': 'MH12AG7256',
+            'color': 'White',
+        })
+
+        assert not serializer.is_valid()
+        assert 'year' in serializer.errors
+
     def test_vehicle_owner_is_read_only(self):
         serializer = VehicleSerializer()
 

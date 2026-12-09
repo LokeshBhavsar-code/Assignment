@@ -40,6 +40,14 @@ class TestUserRegistrationSerializer:
         assert not serializer.is_valid()
         assert "phone_number" in serializer.errors
 
+    def test_rejects_invalid_email(self):
+        serializer = UserRegistrationSerializer(
+            data=registration_data(email="not-an-email")
+        )
+
+        assert not serializer.is_valid()
+        assert "email" in serializer.errors
+
     def test_rejects_weak_password(self):
         serializer = UserRegistrationSerializer(
             data=registration_data(password="alllowercase")

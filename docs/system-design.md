@@ -168,13 +168,20 @@ apps and how an individual request is processed.
 2. `ExpiryNotificationService` selects documents with an expiry date after
    today and no more than five days away.
 3. For each match, it creates an in-app notification for the vehicle owner.
+   On the day configured by `EXPIRY_REMINDER_DAYS` (2 days by default), it
+   also emails the vehicle owner using `DEFAULT_FROM_EMAIL` and the configured
+   Django email backend.
 4. `get_or_create` and a database uniqueness constraint prevent duplicate
-   reminders for the same document and expiry date.
+   in-app reminders; `email_sent_at` prevents repeat emails for the same
+   document and expiry date.
 5. The user can retrieve the reminder from `/api/notifications/` and mark it
    read.
 
 The project includes the command but does not configure a scheduler. A host
 scheduler, such as Windows Task Scheduler or cron, must invoke it daily.
+Set `EMAIL_BACKEND`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`,
+`EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, and `DEFAULT_FROM_EMAIL` in `.env` to
+configure SMTP delivery. `.env.example` lists the expected variables.
 
 ### Layer responsibilities
 
